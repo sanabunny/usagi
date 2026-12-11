@@ -1,0 +1,23 @@
+[io.elementary.dock]
+launchers=['io.elementary.files.desktop', 'org.mozilla.firefox.desktop', 'io.elementary.mail.desktop', 'io.elementary.calendar.desktop', 'io.elementary.music.desktop', 'io.elementary.photos.desktop', 'io.elementary.appcenter.desktop', 'io.elementary.settings.desktop']
+
+# Usagi ships Geist as the system font. Both the default profile and
+# elementary's Pantheon profile are set, and this file is named so it is
+# compiled AFTER elementary's default-settings.gschema.override (which sets
+# Inter/Open Sans/Roboto Mono under the Pantheon profile). This keeps Geist
+# in place when "Restore Default Settings" resets the GSettings keys.
+[org.gnome.desktop.interface]
+font-name='Geist 10'
+document-font-name='Geist 10'
+monospace-font-name='Geist Mono 10'
+
+[org.gnome.desktop.interface:Pantheon]
+font-name='Geist 10'
+document-font-name='Geist 10'
+monospace-font-name='Geist Mono 10'
+
+[org.gnome.desktop.wm.preferences]
+titlebar-font='Geist Bold 10'
+
+[org.gnome.desktop.wm.preferences:Pantheon]
+titlebar-font='Geist Bold 10'

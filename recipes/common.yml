@@ -54,6 +54,12 @@ modules:
         - wingpanel
         - xdg-desktop-portal-pantheon
 
+        # fonts
+        - dejavu-sans-fonts
+        - rsms-inter-fonts
+        - vercel-geist-fonts
+        - vercel-geist-mono-fonts
+
         # terminal stuff & ujust
         - bat
         - btop
@@ -86,6 +92,8 @@ modules:
   - type: script
     scripts:
       - example.sh
+      - patch-elementary-theme.sh
+      - fluent-emoji.sh
 
   - type: brew
     auto-update: true

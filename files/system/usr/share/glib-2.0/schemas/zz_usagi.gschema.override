@@ -7,11 +7,15 @@ launchers=['io.elementary.files.desktop', 'org.mozilla.firefox.desktop', 'io.ele
 # Inter/Open Sans/Roboto Mono under the Pantheon profile). This keeps Geist
 # in place when "Restore Default Settings" resets the GSettings keys.
 [org.gnome.desktop.interface]
+accent-color='pink'
+gtk-theme='io.elementary.stylesheet.bubblegum'
 font-name='Geist 10'
 document-font-name='Geist 10'
 monospace-font-name='Geist Mono 10'
 
 [org.gnome.desktop.interface:Pantheon]
+accent-color='pink'
+gtk-theme='io.elementary.stylesheet.bubblegum'
 font-name='Geist 10'
 document-font-name='Geist 10'
 monospace-font-name='Geist Mono 10'

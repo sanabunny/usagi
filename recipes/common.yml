@@ -23,19 +23,28 @@ modules:
         - appcenter
         - elementary-code
         - elementary-dock
+        - elementary-files
+        - elementary-files-portal
         - elementary-greeter
         - elementary-initial-setup
         - elementary-monitor
+        - elementary-onboarding
         - elementary-settings
         - elementary-shortcut-overlay
         - elementary-sideload
         - elementary-terminal
-        - elementary-files
-        - elementary-files-portal
-        - elementary-onboarding
+        - fuse-libs
         - gala
         - gcr
+        - gnome-disk-utility
         - gnome-keyring-pam
+        - gvfs
+        - gvfs-afc
+        - gvfs-fuse
+        - gvfs-gphoto2
+        - gvfs-goa
+        - gvfs-mtp
+        - gvfs-smb
         - PackageKit-bootc
         - pantheon-agent-polkit
         - pantheon-session-settings
@@ -46,19 +55,19 @@ modules:
         - xdg-desktop-portal-pantheon
 
         # terminal stuff & ujust
-        - fish
-        - starship
-        - eza
         - bat
         - btop
+        - eza
         - fastfetch
-        - zoxide
-        - fzf
-        - ripgrep
         - fd-find
+        - fish
+        - fzf
         - just
+        - ripgrep
+        - starship
         - ublue-os-just
         - uupd
+        - zoxide
 
     remove:
       packages:
@@ -69,6 +78,7 @@ modules:
     system:
       enabled:
         - ublue-lightdm-workaround.service
+        - uupd.timer
     user:
       enabled:
         - io.elementary.desktop.agent-polkit.service

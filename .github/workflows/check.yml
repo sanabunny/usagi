@@ -1,0 +1,33 @@
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # allow manually triggering
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install tools
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin libxml2-utils python3-yaml shellcheck
+
+      - name: check recipes
+        run: python3 -c 'import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob("recipes/*.yml")]; print("recipes ok")'
+
+      - name: check gschema override
+        run: |
+          mkdir -p /tmp/schemas
+          cp /usr/share/glib-2.0/schemas/*.gschema.xml /tmp/schemas/
+          cp files/system/usr/share/glib-2.0/schemas/zz_usagi.gschema.override /tmp/schemas/
+          glib-compile-schemas /tmp/schemas
+
+      - name: check xml
+        run: xmllint --noout files/system/usr/share/fonts/usagi-fontconfig/*.conf
+
+      - name: check shell scripts
+        run: |
+          for f in files/scripts/*.sh files/system/usr/libexec/usagi/*.sh files/system/usr/lib/systemd/system-sleep/*.sh; do
+            bash -n "$f"
+            shellcheck --severity=error "$f"
+          done

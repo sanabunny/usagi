@@ -7,8 +7,8 @@ made with [BlueBuild](https://blue-build.org/). big thanks to [garaevdi's panthe
 ## bugs i know about
 - ~~screen recording portal doesn't work~~ fixed 10 july 2026
 - ~~some icons (symbolics?) are missing and idk why~~ fixed 10 july 2026
-- super+left/right is supposed to switch desktops but sometimes it switches ttys instead, no idea what causes it (last checked july 2026)
-- wingpanel and the dock take a few seconds to show up (last checked july 2026)
+- ~~super+left/right switches ttys instead of desktops~~ can't reproduce anymore, seems fixed as of december 2026
+- ~~wingpanel and the dock take a few seconds to show up~~ can't reproduce anymore, seems fixed as of december 2026
 - taking a window screenshot crashes gala and logs you out. it's fixed upstream (elementary/gala#3002) but the copr hasn't rebuilt yet, so use screen or area screenshots for now
 
 ## recent changes

@@ -92,7 +92,6 @@ modules:
 
   - type: script
     scripts:
-      - example.sh
       - patch-elementary-theme.sh
       - fluent-emoji.sh
       - mona-sans.sh

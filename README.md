@@ -1,55 +1,64 @@
 # usagi &nbsp; [![bluebuild build badge](https://github.com/sanabunny/usagi/actions/workflows/build.yml/badge.svg)](https://github.com/sanabunny/usagi/actions/workflows/build.yml)
 
-a fedora atomic image with pantheon and batteries included
+a fedora atomic image with pantheon and batteries included.
 
-made with [BlueBuild](https://blue-build.org/) 
+made with [BlueBuild](https://blue-build.org/). big thanks to [garaevdi's pantheon packages](https://github.com/garaevdi/prosto/) — most of the desktop wouldn't exist without them.
 
-thanks to https://github.com/garaevdi/prosto/
-
-## current bugs
-- ~~screen recording portal non functional~~ fixed as of 10 July 2026
-- ~~some icons (symbolics?) are missing and idk why~~ fixed as of 10 July 2026
-- trying to switch desktops with super left right switches ttys but only sometimes idk what causes it, as of 10 july this is still an issue
-- wingpanel and the dock take a few seconds to show up, still an issue as of 10 July 2026
+## bugs i know about
+- ~~screen recording portal doesn't work~~ fixed 10 july 2026
+- ~~some icons (symbolics?) are missing and idk why~~ fixed 10 july 2026
+- super+left/right is supposed to switch desktops but sometimes it switches ttys instead, no idea what causes it (last checked july 2026)
+- wingpanel and the dock take a few seconds to show up (last checked july 2026)
+- taking a window screenshot crashes gala and logs you out. it's fixed upstream (elementary/gala#3002) but the copr hasn't rebuilt yet, so use screen or area screenshots for now
 
 ## recent changes
-- added `io.elementary.initial-setup` (new user setup wizard) as of 10 July 2026 — packaged and merged into garaevdi's pantheon-rpm copr
+### december 2026
+- geist is the system font now, with inter as fallback, plus fluent color emoji
+- the default accent is pink and the theme is bubblegum
+- on macbooks, Command acts as Ctrl by default, and "restore defaults" brings it back
+- maximized windows move to a new workspace by default
+- the keyring doesn't ask for a password at login anymore (stale keyring with the wrong password, plus the systemd socket daemon was winning the bus)
+- broadcom bcm4331 wifi should reconnect after resume
+- mona sans is downloaded at build time so github looks less ugly
 
-## Installation
+### july 2026
+- added `io.elementary.initial-setup` (the new user setup wizard), it's packaged and merged into garaevdi's pantheon-rpm copr now
 
-> [!WARNING]  
-> [This is an experimental feature](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable), try at your own discretion.
+## installation
 
-To rebase an existing atomic Fedora installation to the latest build:
+> [!WARNING]
+> this is still kind of experimental, so try it at your own discretion (see [fedora's docs](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable)).
 
-- First rebase to the unsigned image, to get the proper signing keys and policies installed:
+if you're on an existing atomic fedora install you can rebase to usagi:
+
+- first rebase to the unsigned image, to get the signing keys and policies installed:
   ```
   rpm-ostree rebase ostree-unverified-registry:ghcr.io/sanabunny/usagi:latest
   ```
-- Reboot to complete the rebase:
+- reboot to finish the rebase:
   ```
   systemctl reboot
   ```
-- Then rebase to the signed image, like so:
+- then rebase to the signed image:
   ```
   rpm-ostree rebase ostree-image-signed:docker://ghcr.io/sanabunny/usagi:latest
   ```
-- Reboot again to complete the installation
+- and reboot one more time:
   ```
   systemctl reboot
   ```
 
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
+the `latest` tag always points at the newest build, but builds always use the fedora version pinned in `recipe.yml`, so you won't accidentally jump to the next fedora release.
 
-## ISO
+## iso
 
-If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
+if you build on fedora atomic you can generate an offline iso (instructions [here](https://blue-build.org/how-to/generate-iso/#_top)). sadly they can't be distributed on github for free because they're huge, so public projects have to host them somewhere else.
 
-`sudo bluebuild generate-iso --iso-name usagi.iso image ghcr.io/sanabunny/usagi:latest` 
+`sudo bluebuild generate-iso --iso-name usagi.iso image ghcr.io/sanabunny/usagi:latest`
 
-## Verification
+## verification
 
-These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
+the images are signed with [cosign](https://github.com/sigstore/cosign) (part of [sigstore](https://www.sigstore.dev/)). download `cosign.pub` from this repo and run:
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/sanabunny/usagi

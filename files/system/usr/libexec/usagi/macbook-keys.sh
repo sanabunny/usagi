@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# On Apple MacBooks, make the key labelled "command" act as Ctrl by default,
-# so Cmd+C/Cmd+V copy and paste like people expect. The key labelled
-# "control" becomes Super.
-#
-# This writes a *system default* into the dconf "local" database, not a
-# per-user setting. Users can still change it in Settings, and "Restore
-# Default Settings" brings back the swap on a MacBook.
+# On MacBooks, make Command act as Ctrl by default (Control becomes Super).
+# Written as a dconf system default, so user changes still win and
+# "Restore Default Settings" brings the swap back.
 set -euo pipefail
 
 dir=/etc/dconf/db/local.d

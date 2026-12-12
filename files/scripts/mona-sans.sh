@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Mona Sans is GitHub's UI font (SIL Open Font License). Websites such as
-# GitHub ask for it by name, so install it instead of forcing a substitute.
-# Pinned to the v2.0.27 release commit.
+# Mona Sans is GitHub's OFL UI font and isn't packaged for Fedora; pinned to v2.0.27.
 base=https://raw.githubusercontent.com/github/mona-sans/0f7dc66ddd766605eb0e75c3f47bf9d1dd38ceca
 
 install -d /usr/share/fonts/mona-sans

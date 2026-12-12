@@ -1,0 +1,10 @@
+[Unit]
+Description=Set the MacBook keyboard default (Command acts as Ctrl)
+Documentation=https://github.com/sanabunny/usagi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/usagi/macbook-keys.sh
+
+[Install]
+WantedBy=multi-user.target

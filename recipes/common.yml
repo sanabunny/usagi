@@ -85,6 +85,7 @@ modules:
       enabled:
         - ublue-lightdm-workaround.service
         - uupd.timer
+        - usagi-macbook-keys.service
     user:
       enabled:
         - io.elementary.desktop.agent-polkit.service

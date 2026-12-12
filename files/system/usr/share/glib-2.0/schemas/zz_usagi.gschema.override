@@ -25,3 +25,9 @@ titlebar-font='Geist Bold 10'
 
 [org.gnome.desktop.wm.preferences:Pantheon]
 titlebar-font='Geist Bold 10'
+
+[io.elementary.desktop.wm.behavior]
+move-maximized-workspace=true
+
+[io.elementary.desktop.wm.behavior:Pantheon]
+move-maximized-workspace=true

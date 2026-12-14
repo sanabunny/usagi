@@ -33,6 +33,7 @@ modules:
         - elementary-shortcut-overlay
         - elementary-sideload
         - elementary-terminal
+        - fuse
         - fuse-libs
         - gala
         - gcr
@@ -45,6 +46,7 @@ modules:
         - gvfs-goa
         - gvfs-mtp
         - gvfs-smb
+        - openssl3-libs
         - PackageKit-bootc
         - pantheon-agent-polkit
         - pantheon-session-settings

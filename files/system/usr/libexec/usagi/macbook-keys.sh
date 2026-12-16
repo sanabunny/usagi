@@ -9,9 +9,10 @@ file=$dir/50-usagi-macbook-keys
 
 product=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
 vendor=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
+dt_model=$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || true)
 
-case "$product:$vendor" in
-    MacBook*:*Apple*) ;;
+case "$product:$vendor:$dt_model" in
+    MacBook*:*Apple*:* | *:*:Apple\ MacBook*) ;;
     *)
         # not a MacBook (or it was moved to different hardware): no default
         if [[ -e $file ]]; then

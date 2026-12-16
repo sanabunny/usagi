@@ -3,6 +3,7 @@
 # after S3 until the module is reloaded.
 
 [ "$1" = "post" ] || exit 0
+grep -q '^wl ' /proc/modules || exit 0
 
 logger -t wl-resume "resume: reloading wl"
 /usr/sbin/modprobe -r wl 2>/dev/null

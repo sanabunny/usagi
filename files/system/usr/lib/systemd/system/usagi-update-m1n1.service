@@ -7,7 +7,6 @@ ConditionPathExists=/proc/device-tree/chosen/asahi,efi-system-partition
 
 [Service]
 Type=oneshot
-Environment=GZIP=-n
 ExecStart=/usr/libexec/usagi/update-m1n1.sh
 
 [Install]

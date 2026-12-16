@@ -97,6 +97,7 @@ modules:
       - patch-elementary-theme.sh
       - fluent-emoji.sh
       - mona-sans.sh
+      - libz-symlink.sh
 
   - type: brew
     auto-update: true

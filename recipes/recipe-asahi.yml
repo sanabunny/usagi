@@ -15,6 +15,10 @@ platforms:
 modules:
   - from-file: common.yml
 
+  - type: script
+    scripts:
+      - fix-update-m1n1.sh
+
   - type: default-flatpaks
     configurations:
       - notify: false

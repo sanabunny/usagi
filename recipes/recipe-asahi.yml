@@ -19,6 +19,11 @@ modules:
     scripts:
       - fix-update-m1n1.sh
 
+  - type: systemd
+    system:
+      enabled:
+        - usagi-update-m1n1.service
+
   - type: default-flatpaks
     configurations:
       - notify: false

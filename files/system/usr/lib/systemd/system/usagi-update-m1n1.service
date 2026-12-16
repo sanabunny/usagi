@@ -1,0 +1,13 @@
+[Unit]
+Description=Update m1n1 on the EFI partition when boot components change
+Documentation=https://github.com/sanabunny/usagi
+After=local-fs.target
+ConditionPathExists=/usr/bin/update-m1n1
+ConditionPathExists=/proc/device-tree/chosen/asahi,efi-system-partition
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/usagi/update-m1n1.sh
+
+[Install]
+WantedBy=multi-user.target

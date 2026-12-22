@@ -53,17 +53,21 @@ if [[ -x $fw_refresh_bin ]]; then
 fi
 
 # C. Dynamic s2idle fallback for M3 (t8122) on non-25G83/14.7 stubs.
-# Deep sleep returns -EBUSY on 14.7 stubs; writing to /run leaves /etc clean
-# and automatically stops overriding after upgrading to a 27.2/25G83 stub.
+# Deep sleep returns -EBUSY on 14.7 stubs. Must live in /etc (etc_t) because
+# SELinux denies systemd-sleep read access to /run/systemd/sleep.conf.d.
 compat_file=/proc/device-tree/compatible
 profile_node=/proc/device-tree/soc/dcp@28ec00000/apple,j613-25g83-profile
+sleep_conf=/etc/systemd/sleep.conf.d/99-usagi-s2idle.conf
 
-if [[ -e $compat_file ]] && tr '\0' '\n' < "$compat_file" | grep -qxF 'apple,t8122'; then
-    if [[ ! -e $profile_node ]]; then
-        install -d /run/systemd/sleep.conf.d
-        cat <<'EOF' > /run/systemd/sleep.conf.d/99-usagi-s2idle.conf
+if [[ -e $compat_file ]] && tr '\0' '\n' < "$compat_file" | grep -qxF 'apple,t8122' && [[ ! -e $profile_node ]]; then
+    install -d /etc/systemd/sleep.conf.d
+    cat <<'EOF' > "$sleep_conf"
 [Sleep]
 MemorySleepMode=s2idle
 EOF
+    if command -v restorecon >/dev/null 2>&1; then
+        restorecon -R /etc/systemd/sleep.conf.d 2>/dev/null || true
     fi
+elif [[ -f $sleep_conf ]]; then
+    rm -f "$sleep_conf"
 fi

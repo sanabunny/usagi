@@ -94,7 +94,7 @@ install -d "$(dirname "$target")"
 
 tmp="$target.new"
 cat "$AURA" "${dtbs[@]}" > "$tmp"
-gzip -cn "$U_BOOT" >> "$tmp"
+gzip -cn < "$U_BOOT" >> "$tmp"
 if [[ -e $CONFIG ]]; then
     cat "$CONFIG" >> "$tmp"
 fi

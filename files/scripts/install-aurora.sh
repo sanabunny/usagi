@@ -49,6 +49,8 @@ dnf5 install -y --allowerasing \
     aurora-sep \
     aurora-kbd-light \
     upower \
+    fprintd-pam \
+    tiny-dfr \
     dtc
 
 # 4. Remove any remaining Asahi-only packages that were not replaced.

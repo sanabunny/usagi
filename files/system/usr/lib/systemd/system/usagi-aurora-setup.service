@@ -2,6 +2,7 @@
 Description=Configure Aurora Flatpak GL, vendor firmware, and sleep mode for ostree
 Documentation=https://github.com/sanabunny/usagi
 After=local-fs.target
+Before=display-manager.service
 ConditionPathExists=/usr/lib/aurora-boot/aura.bin
 ConditionPathExists=/proc/device-tree/chosen/asahi,efi-system-partition
 

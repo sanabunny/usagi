@@ -46,7 +46,7 @@ modules:
           - io.elementary.screenshot/aarch64/stable
           - io.elementary.tasks/aarch64/stable
           - io.elementary.videos/aarch64/stable
-          - org.gnome.Evince/aarch64/stable
+          - org.gnome.Papers/aarch64/stable
           - org.gnome.FileRoller/aarch64/stable
           - org.gnome.font-viewer/aarch64/stable
 

@@ -26,6 +26,18 @@ if [[ -z ${CONFIG:-} ]]; then
     fi
 fi
 
+target_name=boot.bin
+if [[ -e /usr/share/aura/monitor-free ]] && [[ -e /proc/device-tree/compatible ]]; then
+    while IFS= read -r compat; do
+        case "$compat" in
+            apple,t81[3-9a-f]?|apple,t8[2-9a-f]??|apple,t60[4-9a-f]?|apple,t6[1-9a-f]??)
+                target_name=boot-ctxr.bin
+                break
+                ;;
+        esac
+    done < <(tr '\0' '\n' < /proc/device-tree/compatible)
+fi
+
 shopt -s nullglob
 inputs=("$AURA" "$U_BOOT")
 dtbs=()
@@ -34,6 +46,26 @@ if [[ -d $DTBS ]]; then
     if (( ${#dtbs[@]} == 0 )); then
         echo "no Apple DTBs found in $DTBS" >&2
         exit 1
+    fi
+    if [[ $target_name == boot-ctxr.bin ]]; then
+        board=$(tr '\0' '\n' < /proc/device-tree/compatible | head -n1)
+        matched_dtbs=()
+        if [[ -n $board ]]; then
+            for dtb in "${dtbs[@]}"; do
+                dtb_compat=$(fdtget -t s "$dtb" / compatible 2>/dev/null || true)
+                for c in $dtb_compat; do
+                    if [[ $c == "$board" ]]; then
+                        matched_dtbs+=("$dtb")
+                        break
+                    fi
+                done
+            done
+        fi
+        if (( ${#matched_dtbs[@]} == 0 )); then
+            echo "no matching DTBs found for $board in $DTBS" >&2
+            exit 1
+        fi
+        dtbs=("${matched_dtbs[@]}")
     fi
     inputs+=("${dtbs[@]}")
 else
@@ -77,18 +109,6 @@ trap cleanup EXIT
 mount "$esp_dev" "$esp_mnt"
 mounted=true
 
-target_name=boot.bin
-if [[ -e /usr/share/aura/monitor-free ]] && [[ -e /proc/device-tree/compatible ]]; then
-    while IFS= read -r compat; do
-        case "$compat" in
-            apple,t81[3-9a-f]?|apple,t8[2-9a-f]??|apple,t60[4-9a-f]?|apple,t6[1-9a-f]??)
-                target_name=boot-ctxr.bin
-                break
-                ;;
-        esac
-    done < <(tr '\0' '\n' < /proc/device-tree/compatible)
-fi
-
 target="$esp_mnt/m1n1/$target_name"
 install -d "$(dirname "$target")"
 
@@ -97,6 +117,16 @@ cat "$AURA" "${dtbs[@]}" > "$tmp"
 gzip -cn < "$U_BOOT" >> "$tmp"
 if [[ -e $CONFIG ]]; then
     cat "$CONFIG" >> "$tmp"
+fi
+
+if [[ $target_name == boot-ctxr.bin ]]; then
+    size=$(stat -c%s "$tmp")
+    max_size=$((16 * 1024 * 1024))
+    if (( size > max_size )); then
+        rm -f "$tmp"
+        echo "CTXR Stage 2 size ($size bytes) exceeds 16 MiB limit; keeping existing $target" >&2
+        exit 1
+    fi
 fi
 
 if [[ -e $target ]]; then

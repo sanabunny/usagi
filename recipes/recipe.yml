@@ -41,7 +41,7 @@ modules:
           - io.elementary.screenshot/x86_64/stable
           - io.elementary.tasks/x86_64/stable
           - io.elementary.videos/x86_64/stable
-          - org.gnome.Evince/x86_64/stable
+          - org.gnome.Papers/x86_64/stable
           - org.gnome.FileRoller/x86_64/stable
           - org.gnome.font-viewer/x86_64/stable
 

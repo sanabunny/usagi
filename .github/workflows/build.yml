@@ -30,6 +30,8 @@ jobs:
             runner: ubuntu-latest
           - recipe: recipe-asahi.yml
             runner: ubuntu-24.04-arm
+          - recipe: recipe-aurora.yml
+            runner: ubuntu-24.04-arm
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image

@@ -24,7 +24,7 @@ modules:
       enabled:
         - usagi-update-m1n1.service
 
-  - type: default-flatpaks
+  - type: default-flatpaks@v2
     configurations:
       - notify: false
         scope: system

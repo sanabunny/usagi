@@ -1,0 +1,13 @@
+[Unit]
+Description=Update aura on the EFI partition when boot components change
+Documentation=https://github.com/sanabunny/usagi
+After=local-fs.target
+ConditionPathExists=/usr/lib/aurora-boot/aura.bin
+ConditionPathExists=/proc/device-tree/chosen/asahi,efi-system-partition
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/usagi/update-aura.sh
+
+[Install]
+WantedBy=multi-user.target

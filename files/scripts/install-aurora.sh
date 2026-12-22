@@ -48,7 +48,8 @@ dnf5 install -y --allowerasing \
     aurora-bless \
     aurora-sep \
     aurora-kbd-light \
-    upower
+    upower \
+    dtc
 
 # 4. Remove any remaining Asahi-only packages that were not replaced.
 asahi_pkgs=(
@@ -89,6 +90,18 @@ for moddir in /usr/lib/modules/*; do
     [[ -d "$moddir" ]] || continue
     if [[ $(basename "$moddir") != "$aurora_kver" ]]; then
         rm -rf "$moddir"
+    fi
+done
+
+# 6b. Patch M3 Air 14.7 DTBs so dcpext_dart/dispext0_dart use the 1-TiB IOVA
+# range (matching t8122-j613-dcp-25g83.dtsi); without this, 31930c000.iommu
+# fails with -ERANGE on 14.7 stubs and blocks apple-drm from binding.
+for board in t8122-j613 t8122-j615; do
+    dtb="/usr/lib/modules/$aurora_kver/dtb/apple/${board}.dtb"
+    [[ -f "$dtb" ]] || continue
+    if [[ $(fdtget -tx "$dtb" /soc/iommu@31930c000 apple,dma-range 2>/dev/null || true) == "8 0 7 ffff0000" ]]; then
+        fdtput -t x "$dtb" /soc/iommu@31930c000 apple,dma-range 0x100 0x0 0x10 0x0
+        fdtput -t x "$dtb" /soc/iommu@319304000 apple,dma-range 0x100 0x0 0x10 0x0
     fi
 done
 

@@ -23,6 +23,8 @@ modules:
     system:
       enabled:
         - usagi-update-aura.service
+        - usagi-aurora-setup.service
+        - usagi-aurora-speakers.service
 
   - type: default-flatpaks
     configurations:

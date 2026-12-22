@@ -71,6 +71,7 @@ asahi_pkgs=(
     fedora-asahi-remix-scripts
     dracut-asahi
     asahi-fwupdate
+    asahi-platform-metapackage-mesa
     python3-asahi_firmware
 )
 to_remove=()
@@ -95,17 +96,18 @@ for moddir in /usr/lib/modules/*; do
     fi
 done
 
-# 6b. Patch M3 Air 14.7 DTBs so dcpext_dart/dispext0_dart use the 1-TiB IOVA
+# 6b. Patch M3 14.7 DTBs so dcpext_dart/dispext0_dart use the 1-TiB IOVA
 # range (matching t8122-j613-dcp-25g83.dtsi); without this, 31930c000.iommu
 # fails with -ERANGE on 14.7 stubs and blocks apple-drm from binding.
-for board in t8122-j613 t8122-j615; do
-    dtb="/usr/lib/modules/$aurora_kver/dtb/apple/${board}.dtb"
+shopt -s nullglob
+for dtb in "/usr/lib/modules/$aurora_kver"/dtb/apple/t8122-*.dtb; do
     [[ -f "$dtb" ]] || continue
     if [[ $(fdtget -tx "$dtb" /soc/iommu@31930c000 apple,dma-range 2>/dev/null || true) == "8 0 7 ffff0000" ]]; then
         fdtput -t x "$dtb" /soc/iommu@31930c000 apple,dma-range 0x100 0x0 0x10 0x0
         fdtput -t x "$dtb" /soc/iommu@319304000 apple,dma-range 0x100 0x0 0x10 0x0
     fi
 done
+shopt -u nullglob
 
 # 7. Disable Aurora's BLS-based Stage 2 services; usagi-update-aura.service handles ostree.
 systemctl disable \

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Trigger speakerguardd-v2 provisioning once network comes up on first boot
+# (e.g. after Wi-Fi is configured during initial setup).
+set -euo pipefail
+
+action=${2:-}
+case "$action" in
+    up|connectivity-change) ;;
+    *) exit 0 ;;
+esac
+
+[[ ! -e /etc/speakerguardd/speakerguardd.conf ]] || exit 0
+[[ -x /usr/libexec/usagi/aurora-speakers.sh ]] || exit 0
+systemctl is-enabled -q usagi-aurora-speakers.service 2>/dev/null || exit 0
+
+systemctl start --no-block usagi-aurora-speakers.service

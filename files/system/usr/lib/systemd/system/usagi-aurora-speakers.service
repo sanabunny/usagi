@@ -1,0 +1,14 @@
+[Unit]
+Description=Automatically provision speakerguardd v2 speaker protection when online
+Documentation=https://github.com/sanabunny/usagi
+Wants=network-online.target
+After=network-online.target usagi-aurora-setup.service
+ConditionPathExists=/usr/bin/aurora-speaker-upgrade
+ConditionPathExists=!/etc/speakerguardd/speakerguardd.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/usagi/aurora-speakers.sh
+
+[Install]
+WantedBy=multi-user.target

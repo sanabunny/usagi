@@ -87,11 +87,17 @@ fi
 # 5. Sync forked packages (upower, pipewire, libfprint, bluez, NetworkManager, etc.).
 dnf5 distro-sync -y --allowerasing
 
-# 6. Keep only the kernel-aurora modules directory so initramfs picks a single kernel.
-aurora_kver=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-aurora-core | head -n1)
+# 6. Keep only the kernel-aurora modules directory so initramfs picks a single
+# kernel. Aurora's kernels don't use the RPM version-release as uname -r, so
+# take the directory from the package's own file list.
+aurora_moddir=$(rpm -ql kernel-aurora-core | sed -n 's|^/usr/lib/modules/\([^/]*\)/vmlinuz$|\1|p' | head -n1)
+if [[ -z $aurora_moddir ]]; then
+    echo "kernel-aurora-core has no modules directory" >&2
+    exit 1
+fi
 for moddir in /usr/lib/modules/*; do
     [[ -d "$moddir" ]] || continue
-    if [[ $(basename "$moddir") != "$aurora_kver" ]]; then
+    if [[ $(basename "$moddir") != "$aurora_moddir" ]]; then
         rm -rf "$moddir"
     fi
 done
@@ -100,7 +106,7 @@ done
 # range (matching t8122-j613-dcp-25g83.dtsi); without this, 31930c000.iommu
 # fails with -ERANGE on 14.7 stubs and blocks apple-drm from binding.
 shopt -s nullglob
-for dtb in "/usr/lib/modules/$aurora_kver"/dtb/apple/t8122-*.dtb; do
+for dtb in "/usr/lib/modules/$aurora_moddir"/dtb/apple/t8122-*.dtb; do
     [[ -f "$dtb" ]] || continue
     if [[ $(fdtget -tx "$dtb" /soc/iommu@31930c000 apple,dma-range 2>/dev/null || true) == "8 0 7 ffff0000" ]]; then
         fdtput -t x "$dtb" /soc/iommu@31930c000 apple,dma-range 0x100 0x0 0x10 0x0

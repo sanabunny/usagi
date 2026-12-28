@@ -1,0 +1,57 @@
+diff --git a/src/PanelWindow.vala b/src/PanelWindow.vala
+index d036d19..765633e 100644
+--- a/src/PanelWindow.vala
++++ b/src/PanelWindow.vala
+@@ -100,11 +100,52 @@ public class Wingpanel.PanelWindow : Gtk.Window {
+         }
+     }
+ 
++    // Apple's display driver reports how many pixel rows the notch covers.
++    // The panel has to be at least that tall or the notch eats into the bar.
++    private static int get_notch_rows (string? connector) {
++        if (connector == null) {
++            return 0;
++        }
++
++        try {
++            var dir = Dir.open ("/sys/class/drm");
++            string? name;
++            while ((name = dir.read_name ()) != null) {
++                if (!name.has_suffix ("-" + connector)) {
++                    continue;
++                }
++
++                string contents;
++                FileUtils.get_contents ("/sys/class/drm/%s/panel_geometry".printf (name), out contents);
++
++                foreach (unowned var line in contents.split ("\n")) {
++                    if (line.has_prefix ("notch_rows ")) {
++                        return int.parse (line.substring ("notch_rows ".length));
++                    }
++                }
++            }
++        } catch (Error e) {
++            // No notch information: not a notched Apple display
++        }
++
++        return 0;
++    }
++
++    private void update_notch_height (Gdk.Monitor monitor) {
++        var notch_rows = get_notch_rows (monitor.connector);
++        var scale = monitor.scale;
++
++        panel.height_request = notch_rows > 0 && scale > 0 ? (int) Math.ceil (notch_rows / scale) : -1;
++    }
++
+     private void on_enter_monitor (Gdk.Monitor new_monitor) {
+         new_monitor.notify["geometry"].connect (queue_resize);
+         new_monitor.notify["scale"].connect (queue_resize);
+         new_monitor.notify["scale-factor"].connect (queue_resize);
+ 
++        new_monitor.notify["scale"].connect (() => update_notch_height (new_monitor));
++        update_notch_height (new_monitor);
++
+         queue_resize ();
+     }
+ 

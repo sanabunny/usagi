@@ -1,0 +1,85 @@
+diff --git a/data/Application.css b/data/Application.css
+index bfd5c8a..a7bceaa 100644
+--- a/data/Application.css
++++ b/data/Application.css
+@@ -45,6 +45,10 @@ launcher {
+     padding-bottom: 0px;
+ }
+ 
++.applications-image {
++    color: @fg_color;
++}
++
+ launcher progressbar {
+     margin-left: 6px;
+     margin-right: 6px;
+diff --git a/src/ApplicationsItem.vala b/src/ApplicationsItem.vala
+new file mode 100644
+index 0000000..ad47fe5
+--- /dev/null
++++ b/src/ApplicationsItem.vala
+@@ -0,0 +1,33 @@
++/*
++ * SPDX-License-Identifier: GPL-3.0
++ * SPDX-FileCopyrightText: 2026 elementary, Inc. (https://elementary.io)
++ */
++
++public class Dock.ApplicationsItem : BaseItem {
++    public ApplicationsItem () {
++        Object (group: Group.NONE);
++    }
++
++    class construct {
++        set_css_name ("launcher");
++    }
++
++    construct {
++        var image = new Gtk.Image.from_icon_name ("view-app-grid-symbolic");
++        bind_property ("icon-size", image, "pixel-size", SYNC_CREATE);
++        image.add_css_class ("applications-image");
++
++        overlay.child = image;
++        tooltip_text = _("Applications");
++        visible = true;
++
++        gesture_click.button = Gdk.BUTTON_PRIMARY;
++        gesture_click.released.connect (() => {
++            try {
++                Process.spawn_command_line_async ("io.elementary.wingpanel --toggle-indicator=app-launcher");
++            } catch (Error e) {
++                warning ("Couldn't open the applications launcher: %s", e.message);
++            }
++        });
++    }
++}
+diff --git a/src/ItemManager.vala b/src/ItemManager.vala
+index a3e7e96..019e4bd 100644
+--- a/src/ItemManager.vala
++++ b/src/ItemManager.vala
+@@ -24,6 +24,7 @@
+     }
+ 
+     construct {
++        var applications_item = new ApplicationsItem ();
+         var app_group = new ItemGroup (AppSystem.get_default ().apps, (obj) => new Launcher ((App) obj));
+ 
+         var background_item = new BackgroundItem ();
+@@ -39,6 +40,7 @@
+         settings.bind ("icon-size", separator, "height-request", GET);
+ #endif
+ 
++        append (applications_item);
+         append (app_group);
+         append (background_group);
+ #if WORKSPACE_SWITCHER
+diff --git a/src/meson.build b/src/meson.build
+index 4e860de..6f5f448 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -1,5 +1,6 @@
+ sources = [
+     'Application.vala',
++    'ApplicationsItem.vala',
+     'BaseIconGroup.vala',
+     'BaseItem.vala',
+     'BottomMargin.vala',

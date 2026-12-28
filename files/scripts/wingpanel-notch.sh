@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# wingpanel with the clock on the left and a panel that's at least as tall as
-# the notch. Built from garaevdi's spec so his Mutter 51 patch stays in.
-# Fails loudly if our patches stop applying so the build notices.
+# wingpanel with the clock on the left, a panel that's at least as tall as the
+# notch, and no applications button; elementary-dock with an applications
+# button that toggles wingpanel's launcher. Built from garaevdi's specs so his
+# Mutter 51 patch stays in. Fails loudly if our patches stop applying.
 rpms=https://github.com/garaevdi/pantheon-rpms
 rev=4c74cb193c4c1c34779078d0c53fe412723af93e
-patches=/usr/share/usagi/patches/wingpanel
+wingpanel_patches=/usr/share/usagi/patches/wingpanel
+dock_patches=/usr/share/usagi/patches/dock
 
 # remember what's installed so the build tools can be removed again
 before=$(mktemp)
@@ -24,30 +26,45 @@ git -C "$work/rpms" checkout -q "$rev"
 
 top=$work/rpmbuild
 mkdir -p "$top"/{SOURCES,SPECS}
-cp "$work"/rpms/wingpanel/*.patch "$patches"/*.patch "$top/SOURCES/"
+
+cp "$work"/rpms/wingpanel/*.patch "$wingpanel_patches"/*.patch "$top/SOURCES/"
 cp "$work/rpms/wingpanel/wingpanel.spec" "$top/SPECS/"
 spec=$top/SPECS/wingpanel.spec
 
 # add our patches after his and make the release win over the copr build
-sed -i '/^Patch0:/a Patch1:         0001-move-the-clock-to-the-left.patch\nPatch2:         0002-keep-the-panel-as-tall-as-the-notch.patch' "$spec"
+sed -i '/^Patch0:/a Patch1:         0001-move-the-clock-to-the-left.patch\nPatch2:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch3:         0003-hide-the-panel-app-launcher.patch' "$spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$spec"
-grep -q '^Patch2:' "$spec"
+grep -q '^Patch3:' "$spec"
 
 dnf -y builddep "$spec"
 spectool -g -C "$top/SOURCES" "$spec"
 rpmbuild -bb --define "_topdir $top" "$spec"
 
-dnf -y install "$top"/RPMS/*/wingpanel-[0-9]*.rpm
+cp "$work/rpms/elementary-dock/elementary-dock.spec" "$top/SPECS/"
+cp "$dock_patches"/*.patch "$top/SOURCES/"
+dock_spec=$top/SPECS/elementary-dock.spec
+
+sed -i '/^%description/i Patch0:         0001-add-applications-launcher-to-dock.patch' "$dock_spec"
+sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$dock_spec"
+grep -q '^Patch0:' "$dock_spec"
+
+dnf -y builddep "$dock_spec"
+spectool -g -C "$top/SOURCES" "$dock_spec"
+rpmbuild -bb --define "_topdir $top" "$dock_spec"
+
+rpm -Uvh --replacepkgs --nosignature \
+    "$top"/RPMS/*/wingpanel-[0-9]*.rpm \
+    "$top"/RPMS/*/elementary-dock-[0-9]*.rpm
 
 # the build tools and -devel packages aren't needed in the image. Only remove
 # what this script added, and only things that are clearly for building, so
 # runtime dependencies are left alone.
 dnf -y copr remove garaevdi/pantheon-rpm
 rpm -qa --qf '%{NAME}\n' | sort -u | comm -13 "$before" - \
-    | grep -xE -e '.*-devel' \
-        -e 'rpm-build|rpmdevtools|dnf-plugins-core|git-core|meson|vala|gcc|gcc-c\+\+|desktop-file-utils|libappstream-glib|gettext' \
+    | { grep -xE -e '.*-devel' \
+        -e 'rpm-build|rpmdevtools|dnf-plugins-core|git-core|meson|vala|gcc|gcc-c\+\+|desktop-file-utils|libappstream-glib|gettext' || true; } \
     | xargs -r dnf -y remove
 rm -f "$before"
 dnf clean all
-rpm -q wingpanel
-rm -rf "$patches"
+rpm -q wingpanel elementary-dock
+rm -rf "$wingpanel_patches" "$dock_patches"

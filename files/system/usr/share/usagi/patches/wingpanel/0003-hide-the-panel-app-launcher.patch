@@ -1,0 +1,40 @@
+diff --git a/data/styles/Application.css b/data/styles/Application.css
+index 709fd42..c834462 100644
+--- a/data/styles/Application.css
++++ b/data/styles/Application.css
+@@ -41,6 +41,11 @@ indicator > revealer {
+     transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
+ }
+ 
++indicator.app-launcher-placeholder > revealer {
++    margin: 0;
++    padding: 0;
++}
++
+ indicator:checked > revealer {
+     background: alpha(@highlight_color, 0.6);
+ }
+diff --git a/src/Widgets/IndicatorEntry.vala b/src/Widgets/IndicatorEntry.vala
+index 60e39de..e467dde 100644
+--- a/src/Widgets/IndicatorEntry.vala
++++ b/src/Widgets/IndicatorEntry.vala
+@@ -62,6 +62,19 @@ public class Wingpanel.Widgets.IndicatorEntry : Granite.Bin {
+             return;
+         }
+ 
++        if (base_indicator.code_name == Indicator.APP_LAUNCHER) {
++            // The launcher now lives in the dock. Keep the entry as an anchor
++            // for --toggle-indicator=app-launcher, with the original height so
++            // the popover still opens below the panel. It needs a non-empty
++            // size for the popover to anchor at all.
++            add_css_class ("app-launcher-placeholder");
++            display_widget = new Gtk.Box (HORIZONTAL, 0) {
++                height_request = 24,
++                width_request = 1,
++                visible = true
++            };
++        }
++
+         revealer = new Gtk.Revealer () {
+             child = display_widget
+         };

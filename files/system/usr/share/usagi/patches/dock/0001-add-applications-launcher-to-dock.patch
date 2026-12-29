@@ -90,7 +90,7 @@ new file mode 100644
 index 0000000..d39fe63
 --- /dev/null
 +++ b/src/ApplicationsItem.vala
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,112 @@
 +/*
 + * SPDX-License-Identifier: GPL-3.0
 + * SPDX-FileCopyrightText: 2026 elementary, Inc. (https://elementary.io)
@@ -133,7 +133,6 @@ index 0000000..d39fe63
 +
 +        popover.closed.connect (() => {
 +            indicator?.closed ();
-+            (get_root () as MainWindow)?.set_popover_open (false);
 +        });
 +
 +        load_indicator ();
@@ -199,7 +198,7 @@ index 0000000..d39fe63
 +            popover.child = indicator.get_widget ();
 +        }
 +
-+        (get_root () as MainWindow)?.set_popover_open (true);
++        (get_root () as MainWindow)?.focus_panel ();
 +        popover.popup ();
 +        indicator.opened ();
 +    }
@@ -240,21 +239,12 @@ diff --git a/src/MainWindow.vala b/src/MainWindow.vala
 index 2d05ae0..c16a11d 100644
 --- a/src/MainWindow.vala
 +++ b/src/MainWindow.vala
-@@ -89,6 +89,19 @@ public class Dock.MainWindow : Gtk.ApplicationWindow {
+@@ -89,6 +89,10 @@ public class Dock.MainWindow : Gtk.ApplicationWindow {
          }
      }
  
-+    public void set_popover_open (bool open) {
-+        if (panel == null) {
-+            return;
-+        }
-+
-+        if (open) {
-+            panel.set_hide_mode (NEVER);
-+            panel.focus ();
-+        } else {
-+            panel.set_hide_mode (settings.get_enum ("autohide-mode"));
-+        }
++    public void focus_panel () {
++        panel?.focus ();
 +    }
 +
      public void registry_handle_global (Wl.Registry wl_registry, uint32 name, string @interface, uint32 version) {

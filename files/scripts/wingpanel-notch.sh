@@ -40,6 +40,12 @@ dnf -y builddep "$spec"
 spectool -g -C "$top/SOURCES" "$spec"
 rpmbuild -bb --define "_topdir $top" "$spec"
 
+# elementary-dock links against wingpanel-9 to host the applications popover;
+# wingpanel-devel is stripped again by the cleanup step below.
+rpm -Uvh --replacepkgs --nosignature \
+    "$top"/RPMS/*/wingpanel-[0-9]*.rpm \
+    "$top"/RPMS/*/wingpanel-devel-[0-9]*.rpm
+
 cp "$work/rpms/elementary-dock/elementary-dock.spec" "$top/SPECS/"
 cp "$dock_patches"/*.patch "$top/SOURCES/"
 dock_spec=$top/SPECS/elementary-dock.spec
@@ -53,7 +59,6 @@ spectool -g -C "$top/SOURCES" "$dock_spec"
 rpmbuild -bb --define "_topdir $top" "$dock_spec"
 
 rpm -Uvh --replacepkgs --nosignature \
-    "$top"/RPMS/*/wingpanel-[0-9]*.rpm \
     "$top"/RPMS/*/elementary-dock-[0-9]*.rpm
 
 # the build tools and -devel packages aren't needed in the image. Only remove

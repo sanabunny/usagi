@@ -13,18 +13,99 @@ index bfd5c8a..a7bceaa 100644
  launcher progressbar {
      margin-left: 6px;
      margin-right: 6px;
+diff --git a/meson.build b/meson.build
+index b3a8c61..b59eaa0 100644
+--- a/meson.build
++++ b/meson.build
+@@ -33,6 +33,9 @@ granite_dep = dependency('granite-7', version: '>=7.7.0')
+ adw_dep = dependency('libadwaita-1')
+ m_dep = cc.find_library('m')
+ wl_client_dep = dependency('wayland-client')
++gmodule_dep = dependency('gmodule-2.0')
++wingpanel_dep = dependency('wingpanel-9')
++add_global_arguments('-DSLINGSHOT_PATH="@0@/libslingshot.so"'.format(wingpanel_dep.get_variable('indicatorsdir')), language: 'c')
+ 
+ subdir('protocol')
+ 
+@@ -49,6 +52,8 @@ dependencies = [
+     adw_dep,
+     m_dep,
+     wl_client_dep,
++    gmodule_dep,
++    wingpanel_dep,
+     pantheon_desktop_shell_dep
+ ]
+ 
+diff --git a/src/Application.vala b/src/Application.vala
+index eea910c..3b8ba14 100644
+--- a/src/Application.vala
++++ b/src/Application.vala
+@@ -4,8 +4,30 @@
+  */
+ 
+ public class Dock.Application : Gtk.Application {
++    private const string TOGGLE_APPLICATIONS_ACTION_NAME = "toggle-applications";
++
++    private const OptionEntry[] OPTIONS = {
++        { TOGGLE_APPLICATIONS_ACTION_NAME, 0, 0, OptionArg.NONE, null, "Toggle the applications launcher", null },
++        { null }
++    };
++
+     public Application () {
+-        Object (application_id: "io.elementary.dock");
++        Object (
++            application_id: "io.elementary.dock",
++            flags: ApplicationFlags.HANDLES_COMMAND_LINE
++        );
++
++        add_main_option_entries (OPTIONS);
++    }
++
++    protected override int command_line (ApplicationCommandLine command_line) {
++        activate ();
++
++        if (command_line.get_options_dict ().contains (TOGGLE_APPLICATIONS_ACTION_NAME)) {
++            activate_action (TOGGLE_APPLICATIONS_ACTION_NAME, null);
++        }
++
++        return 0;
+     }
+ 
+     protected override void startup () {
+@@ -14,6 +36,12 @@ public class Dock.Application : Gtk.Application {
+         Granite.init ();
+         ShellKeyGrabber.init ();
+         GalaDBus.init.begin ();
++
++        var toggle_applications_action = new SimpleAction (TOGGLE_APPLICATIONS_ACTION_NAME, null);
++        toggle_applications_action.activate.connect (() => {
++            ItemManager.get_default ().toggle_applications ();
++        });
++        add_action (toggle_applications_action);
+     }
+ 
+     protected override void activate () {
 diff --git a/src/ApplicationsItem.vala b/src/ApplicationsItem.vala
 new file mode 100644
-index 0000000..ad47fe5
+index 0000000..d39fe63
 --- /dev/null
 +++ b/src/ApplicationsItem.vala
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,113 @@
 +/*
 + * SPDX-License-Identifier: GPL-3.0
 + * SPDX-FileCopyrightText: 2026 elementary, Inc. (https://elementary.io)
 + */
 +
 +public class Dock.ApplicationsItem : BaseItem {
++    [CCode (cname = "SLINGSHOT_PATH")]
++    private static extern const string SLINGSHOT_PATH;
++
++    [CCode (has_target = false)]
++    private delegate Wingpanel.Indicator? RegisterPluginFunction (Module module, Wingpanel.ServerType server_type);
++
++    private Wingpanel.Indicator? indicator = null;
++    private Gtk.Popover popover;
++
 +    public ApplicationsItem () {
 +        Object (group: Group.NONE);
 +    }
@@ -42,29 +123,112 @@ index 0000000..ad47fe5
 +        tooltip_text = _("Applications");
 +        visible = true;
 +
++        popover = new Gtk.Popover () {
++            autohide = true,
++            has_arrow = true,
++            position = TOP
++        };
++        popover.set_offset (0, -1);
++        popover.set_parent (this);
++
++        popover.closed.connect (() => {
++            indicator?.closed ();
++            (get_root () as MainWindow)?.set_popover_open (false);
++        });
++
++        load_indicator ();
++
 +        gesture_click.button = Gdk.BUTTON_PRIMARY;
 +        gesture_click.released.connect (() => {
-+            try {
-+                Process.spawn_command_line_async ("io.elementary.wingpanel --toggle-indicator=app-launcher");
-+            } catch (Error e) {
-+                warning ("Couldn't open the applications launcher: %s", e.message);
-+            }
++            toggle ();
 +        });
++    }
++
++    public override void dispose () {
++        if (popover != null) {
++            popover.unparent ();
++            popover = null;
++        }
++
++        base.dispose ();
++    }
++
++    private void load_indicator () {
++        if (!Module.supported ()) {
++            warning ("Dynamic modules aren't supported; can't load applications menu");
++            return;
++        }
++
++        var module = Module.open (SLINGSHOT_PATH, ModuleFlags.LAZY);
++        if (module == null) {
++            warning ("Couldn't open %s: %s", SLINGSHOT_PATH, Module.error ());
++            return;
++        }
++
++        void* function;
++        if (!module.symbol ("get_indicator", out function) || function == null) {
++            warning ("Couldn't find get_indicator in %s", SLINGSHOT_PATH);
++            return;
++        }
++
++        var register_plugin = (RegisterPluginFunction) function;
++        indicator = register_plugin (module, Wingpanel.ServerType.SESSION);
++        if (indicator == null) {
++            warning ("get_indicator returned null for %s", SLINGSHOT_PATH);
++            return;
++        }
++
++        module.make_resident ();
++
++        indicator.close.connect (() => {
++            popover.popdown ();
++        });
++    }
++
++    public void toggle () {
++        if (indicator == null) {
++            return;
++        }
++
++        if (popover.visible) {
++            popover.popdown ();
++            return;
++        }
++
++        if (popover.child == null) {
++            popover.child = indicator.get_widget ();
++        }
++
++        (get_root () as MainWindow)?.set_popover_open (true);
++        popover.popup ();
++        indicator.opened ();
 +    }
 +}
 diff --git a/src/ItemManager.vala b/src/ItemManager.vala
-index a3e7e96..019e4bd 100644
+index a3e7e96..062c5ef 100644
 --- a/src/ItemManager.vala
 +++ b/src/ItemManager.vala
-@@ -24,6 +24,7 @@
+@@ -13,6 +13,11 @@
+ 
+     public Launcher? added_launcher { get; set; default = null; }
+ 
++    public void toggle_applications () {
++        applications_item.toggle ();
++    }
++
++    private ApplicationsItem applications_item;
+     private DynamicWorkspaceIcon dynamic_workspace_item;
+ 
+ #if WORKSPACE_SWITCHER
+@@ -24,6 +29,7 @@
      }
  
      construct {
-+        var applications_item = new ApplicationsItem ();
++        applications_item = new ApplicationsItem ();
          var app_group = new ItemGroup (AppSystem.get_default ().apps, (obj) => new Launcher ((App) obj));
  
          var background_item = new BackgroundItem ();
-@@ -39,6 +40,7 @@
+@@ -39,6 +45,7 @@
          settings.bind ("icon-size", separator, "height-request", GET);
  #endif
  
@@ -72,6 +236,30 @@ index a3e7e96..019e4bd 100644
          append (app_group);
          append (background_group);
  #if WORKSPACE_SWITCHER
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index 2d05ae0..c16a11d 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -89,6 +89,19 @@ public class Dock.MainWindow : Gtk.ApplicationWindow {
+         }
+     }
+ 
++    public void set_popover_open (bool open) {
++        if (panel == null) {
++            return;
++        }
++
++        if (open) {
++            panel.set_hide_mode (NEVER);
++            panel.focus ();
++        } else {
++            panel.set_hide_mode (settings.get_enum ("autohide-mode"));
++        }
++    }
++
+     public void registry_handle_global (Wl.Registry wl_registry, uint32 name, string @interface, uint32 version) {
+         if (@interface == "io_elementary_pantheon_shell_v1") {
+             desktop_shell = wl_registry.bind<Pantheon.Desktop.Shell> (name, ref Pantheon.Desktop.Shell.iface, uint32.min (version, 1));
 diff --git a/src/meson.build b/src/meson.build
 index 4e860de..6f5f448 100644
 --- a/src/meson.build

@@ -1,3 +1,5 @@
+# contributing
+
 hi
 
 please dont completely vibe code stuff, that's not good

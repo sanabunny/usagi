@@ -32,9 +32,9 @@ cp "$work/rpms/wingpanel/wingpanel.spec" "$top/SPECS/"
 spec=$top/SPECS/wingpanel.spec
 
 # add our patches after his and make the release win over the copr build
-sed -i '/^Patch0:/a Patch1:         0001-move-the-clock-to-the-left.patch\nPatch2:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch3:         0003-hide-the-panel-app-launcher.patch' "$spec"
+sed -i '/^Patch0:/a Patch1:         0001-move-the-clock-to-the-left.patch\nPatch2:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch3:         0003-hide-the-panel-app-launcher.patch\nPatch4:         0004-add-spacing-before-battery-percentage.patch' "$spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$spec"
-grep -q '^Patch3:' "$spec"
+grep -q '^Patch4:' "$spec"
 
 dnf -y builddep "$spec"
 spectool -g -C "$top/SOURCES" "$spec"

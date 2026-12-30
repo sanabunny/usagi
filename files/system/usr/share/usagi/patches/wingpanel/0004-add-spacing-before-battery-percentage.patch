@@ -1,0 +1,16 @@
+diff --git a/data/styles/Application.css b/data/styles/Application.css
+index 709fd42..7cb286b 100644
+--- a/data/styles/Application.css
++++ b/data/styles/Application.css
+@@ -41,6 +41,11 @@ indicator > revealer {
+     transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
+ }
+ 
++indicator > revealer > box > revealer > label {
++    margin-left: 0.3rem;
++    font-variant-numeric: tabular-nums;
++}
++
+ indicator:checked > revealer {
+     background: alpha(@highlight_color, 0.6);
+ }

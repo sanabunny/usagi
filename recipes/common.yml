@@ -28,7 +28,6 @@ modules:
         - elementary-greeter
         - elementary-initial-setup
         - elementary-monitor
-        - elementary-onboarding
         - elementary-settings
         - elementary-shortcut-overlay
         - elementary-sideload

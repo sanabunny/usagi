@@ -33,7 +33,7 @@ cp "$work/rpms/wingpanel/wingpanel.spec" "$top/SPECS/"
 spec=$top/SPECS/wingpanel.spec
 
 # add our patches and make the release win over the copr build
-sed -i '/^%description/i Patch0:         0001-move-the-clock-to-the-left.patch\nPatch1:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch2:         0003-hide-the-panel-app-launcher.patch\nPatch3:         0004-add-spacing-before-battery-percentage.patch' "$spec"
+sed -i '/^%description$/i Patch0:         0001-move-the-clock-to-the-left.patch\nPatch1:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch2:         0003-hide-the-panel-app-launcher.patch\nPatch3:         0004-add-spacing-before-battery-percentage.patch' "$spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$spec"
 grep -q '^Patch3:' "$spec"
 
@@ -51,7 +51,7 @@ cp "$work/rpms/elementary-dock/elementary-dock.spec" "$top/SPECS/"
 cp "$dock_patches"/*.patch "$top/SOURCES/"
 dock_spec=$top/SPECS/elementary-dock.spec
 
-sed -i '/^%description/i Patch0:         0001-add-applications-launcher-to-dock.patch' "$dock_spec"
+sed -i '/^%description$/i Patch0:         0001-add-applications-launcher-to-dock.patch' "$dock_spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$dock_spec"
 grep -q '^Patch0:' "$dock_spec"
 
@@ -66,7 +66,7 @@ cp "$work/rpms/wingpanel-indicator-datetime/wingpanel-indicator-datetime.spec" "
 cp "$datetime_patches"/*.patch "$top/SOURCES/"
 dt_spec=$top/SPECS/wingpanel-indicator-datetime.spec
 
-sed -i '/^%description/i Patch0:         0001-strip-day-padding-in-panel-date.patch' "$dt_spec"
+sed -i '/^%description$/i Patch0:         0001-strip-day-padding-in-panel-date.patch' "$dt_spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$dt_spec"
 grep -q '^Patch0:' "$dt_spec"
 

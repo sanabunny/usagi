@@ -11,6 +11,7 @@ wingpanel_patches=/usr/share/usagi/patches/wingpanel
 dock_patches=/usr/share/usagi/patches/dock
 datetime_patches=/usr/share/usagi/patches/wingpanel-indicator-datetime
 sound_patches=/usr/share/usagi/patches/wingpanel-indicator-sound
+keyboard_patches=/usr/share/usagi/patches/switchboard-plug-keyboard
 
 # remember what's installed so the build tools can be removed again
 before=$(mktemp)
@@ -93,6 +94,21 @@ rpmbuild -bb --define "_topdir $top" "$snd_spec"
 rpm -Uvh --replacepkgs --nosignature \
     "$top"/RPMS/*/wingpanel-indicator-sound-[0-9]*.rpm
 
+cp "$work/rpms/switchboard-plug-keyboard/switchboard-plug-keyboard.spec" "$top/SPECS/"
+cp "$keyboard_patches"/*.patch "$top/SOURCES/"
+kb_spec=$top/SPECS/switchboard-plug-keyboard.spec
+
+sed -i '/^%description$/i Patch0:         0001-simplify-add-engine-dialog.patch' "$kb_spec"
+sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$kb_spec"
+grep -q '^Patch0:' "$kb_spec"
+
+dnf -y builddep "$kb_spec"
+spectool -g -C "$top/SOURCES" "$kb_spec"
+rpmbuild -bb --define "_topdir $top" "$kb_spec"
+
+rpm -Uvh --replacepkgs --nosignature \
+    "$top"/RPMS/*/switchboard-plug-keyboard-[0-9]*.rpm
+
 # the build tools and -devel packages aren't needed in the image. Only remove
 # what this script added, and only things that are clearly for building, so
 # runtime dependencies are left alone.
@@ -103,5 +119,5 @@ rpm -qa --qf '%{NAME}\n' | sort -u | comm -13 "$before" - \
     | xargs -r dnf -y remove
 rm -f "$before"
 dnf clean all
-rpm -q wingpanel elementary-dock wingpanel-indicator-datetime wingpanel-indicator-sound
-rm -rf "$wingpanel_patches" "$dock_patches" "$datetime_patches" "$sound_patches"
+rpm -q wingpanel elementary-dock wingpanel-indicator-datetime wingpanel-indicator-sound switchboard-plug-keyboard
+rm -rf "$wingpanel_patches" "$dock_patches" "$datetime_patches" "$sound_patches" "$keyboard_patches"

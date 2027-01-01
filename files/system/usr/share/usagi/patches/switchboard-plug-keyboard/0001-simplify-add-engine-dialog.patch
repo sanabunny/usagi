@@ -1,0 +1,102 @@
+diff --git a/src/InputMethod/Widgets/AddEngineDialog.vala b/src/InputMethod/Widgets/AddEngineDialog.vala
+index 0a7f601..87f63aa 100644
+--- a/src/InputMethod/Widgets/AddEngineDialog.vala
++++ b/src/InputMethod/Widgets/AddEngineDialog.vala
+@@ -23,6 +23,7 @@ public class Keyboard.InputMethodPage.AddEngineDialog : Granite.Dialog {
+     private Gtk.SearchEntry search_entry;
+     private GLib.ListStore liststore;
+     private Gtk.ListBox listbox;
++    private Gtk.CheckButton show_advanced_check;
+ 
+     public AddEngineDialog (List<IBus.EngineDesc> engines) {
+         Object (engines: engines);
+@@ -68,9 +69,15 @@ public class Keyboard.InputMethodPage.AddEngineDialog : Granite.Dialog {
+         };
+         frame.add_css_class (Granite.STYLE_CLASS_VIEW);
+ 
+-        get_content_area ().append (frame);
++        show_advanced_check = new Gtk.CheckButton.with_label (_("Show advanced engines")) {
++            margin_top = 6,
++            margin_start = 12,
++            margin_end = 12,
++            margin_bottom = 6
++        };
+ 
+-        var install_button = add_button (_("Install Unlisted Engines…"), Gtk.ResponseType.OK);
++        get_content_area ().append (frame);
++        get_content_area ().append (show_advanced_check);
+ 
+         var cancel_button = add_button (_("Cancel"), Gtk.ResponseType.CANCEL);
+ 
+@@ -81,9 +88,15 @@ public class Keyboard.InputMethodPage.AddEngineDialog : Granite.Dialog {
+ 
+         listbox.set_filter_func ((list_box_row) => {
+             var item = (AddEnginesList) liststore.get_item (list_box_row.get_index ());
+-                //NOTE: xkb engines do not work unless IBus preferences set to not use system keyboard
+-                //FIXME: Handle this IBus preference in UI or disallow xkb engines if using system keyboard
+-                return search_entry.text.down () in item.engine_full_name.down ();
++            if (!show_advanced_check.active && is_advanced_engine (item.engine_id)) {
++                return false;
++            }
++
++            return search_entry.text.down () in item.engine_full_name.down ();
++        });
++
++        show_advanced_check.toggled.connect (() => {
++            listbox.invalidate_filter ();
+         });
+ 
+         search_entry.search_changed.connect (() => {
+@@ -91,30 +104,7 @@ public class Keyboard.InputMethodPage.AddEngineDialog : Granite.Dialog {
+         });
+ 
+         response.connect ((response_id) => {
+-            if (response_id == Gtk.ResponseType.OK) {
+-                var installer = UbuntuInstaller.get_default ();
+-                var install_dialog = new InstallEngineDialog (this) {
+-                    modal = true
+-                };
+-                install_dialog.response.connect ((response_id) => {
+-                    if (response_id == Gtk.ResponseType.OK) {
+-                        string engine_to_install = install_dialog.get_selected_engine_name ();
+-                        install_dialog.destroy ();
+-                        installer.install (engine_to_install);
+-
+-                        var progress_dialog = new ProgressDialog () {
+-                            transient_for = (Gtk.Window) get_root ()
+-                        };
+-                        installer.progress_changed.connect ((p) => {
+-                            progress_dialog.progress = p;
+-                        });
+-                        progress_dialog.present ();
+-                    } else {
+-                        install_dialog.destroy ();
+-                    }
+-                });
+-                install_dialog.present ();
+-            } else if (response_id == Gtk.ResponseType.ACCEPT) {
++            if (response_id == Gtk.ResponseType.ACCEPT) {
+                 trigger_add_engine (listbox.get_selected_row ());
+                 close ();
+             } else {
+@@ -125,7 +115,19 @@ public class Keyboard.InputMethodPage.AddEngineDialog : Granite.Dialog {
+         update_engines_list ();
+     }
+ 
+-    private void trigger_add_engine (Gtk.ListBoxRow row) {
++    private static bool is_advanced_engine (string id) {
++        if (id.has_prefix ("xkb:") || id.has_prefix ("m17n:") || id.has_prefix ("tb:")) {
++            return true;
++        }
++
++        return id in new string[] { "anthy", "libbopomofo", "mozc-off", "mozc-on" };
++    }
++
++    private void trigger_add_engine (Gtk.ListBoxRow? row) {
++        if (row == null) {
++            return;
++        }
++
+         int index = row.get_index ();
+ 
+         // Signal handler to ensure engine not added twice.

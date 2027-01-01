@@ -9,6 +9,7 @@ rpms=https://github.com/garaevdi/pantheon-rpms
 rev=4c74cb193c4c1c34779078d0c53fe412723af93e
 wingpanel_patches=/usr/share/usagi/patches/wingpanel
 dock_patches=/usr/share/usagi/patches/dock
+datetime_patches=/usr/share/usagi/patches/wingpanel-indicator-datetime
 
 # remember what's installed so the build tools can be removed again
 before=$(mktemp)
@@ -61,6 +62,21 @@ rpmbuild -bb --define "_topdir $top" "$dock_spec"
 rpm -Uvh --replacepkgs --nosignature \
     "$top"/RPMS/*/elementary-dock-[0-9]*.rpm
 
+cp "$work/rpms/wingpanel-indicator-datetime/wingpanel-indicator-datetime.spec" "$top/SPECS/"
+cp "$datetime_patches"/*.patch "$top/SOURCES/"
+dt_spec=$top/SPECS/wingpanel-indicator-datetime.spec
+
+sed -i '/^%description/i Patch0:         0001-strip-day-padding-in-panel-date.patch' "$dt_spec"
+sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$dt_spec"
+grep -q '^Patch0:' "$dt_spec"
+
+dnf -y builddep "$dt_spec"
+spectool -g -C "$top/SOURCES" "$dt_spec"
+rpmbuild -bb --define "_topdir $top" "$dt_spec"
+
+rpm -Uvh --replacepkgs --nosignature \
+    "$top"/RPMS/*/wingpanel-indicator-datetime-[0-9]*.rpm
+
 # the build tools and -devel packages aren't needed in the image. Only remove
 # what this script added, and only things that are clearly for building, so
 # runtime dependencies are left alone.
@@ -71,5 +87,5 @@ rpm -qa --qf '%{NAME}\n' | sort -u | comm -13 "$before" - \
     | xargs -r dnf -y remove
 rm -f "$before"
 dnf clean all
-rpm -q wingpanel elementary-dock
-rm -rf "$wingpanel_patches" "$dock_patches"
+rpm -q wingpanel elementary-dock wingpanel-indicator-datetime
+rm -rf "$wingpanel_patches" "$dock_patches" "$datetime_patches"

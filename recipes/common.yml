@@ -45,7 +45,9 @@ modules:
         - gvfs-goa
         - gvfs-mtp
         - gvfs-smb
+        - ibus-m17n
         - ibus-mozc
+        - libgnomekbd
         - openssl3-libs
         - PackageKit-bootc
         - pantheon-agent-polkit

@@ -58,7 +58,9 @@ modules:
 
         # fonts
         - dejavu-sans-fonts
+        - google-noto-sans-elbasan-fonts
         - rsms-inter-fonts
+        - unifont-ttf-fonts
         - vercel-geist-fonts
         - vercel-geist-mono-fonts
 

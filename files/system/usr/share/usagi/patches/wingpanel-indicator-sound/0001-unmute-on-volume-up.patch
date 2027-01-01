@@ -1,0 +1,19 @@
+diff --git a/src/Indicator.vala b/src/Indicator.vala
+index 909e063..7522ba5 100644
+--- a/src/Indicator.vala
++++ b/src/Indicator.vala
+@@ -561,6 +561,14 @@ public class Sound.Indicator : Wingpanel.Indicator {
+ 
+         var new_v = (v + (double)volume_step * change / 100.0).clamp (0.0, max_volume);
+ 
++        if (!is_mic && change > 0 && volume_control.mute) {
++            volume_control.set_mute (false);
++            if (new_v == v) {
++                notify_change (false);
++                return;
++            }
++        }
++
+         if (new_v == v) {
+             /* Ignore if no volume change will result */
+             return;

@@ -6,7 +6,7 @@ set -euo pipefail
 # button that toggles wingpanel's launcher. Built from garaevdi's specs so his
 # Mutter 51 patch stays in. Fails loudly if our patches stop applying.
 rpms=https://github.com/garaevdi/pantheon-rpms
-rev=4c74cb193c4c1c34779078d0c53fe412723af93e
+rev=8d249f5c59e3d0745d61ccffd3273b456dd085b7
 wingpanel_patches=/usr/share/usagi/patches/wingpanel
 dock_patches=/usr/share/usagi/patches/dock
 datetime_patches=/usr/share/usagi/patches/wingpanel-indicator-datetime
@@ -28,14 +28,14 @@ git -C "$work/rpms" checkout -q "$rev"
 top=$work/rpmbuild
 mkdir -p "$top"/{SOURCES,SPECS}
 
-cp "$work"/rpms/wingpanel/*.patch "$wingpanel_patches"/*.patch "$top/SOURCES/"
+cp "$wingpanel_patches"/*.patch "$top/SOURCES/"
 cp "$work/rpms/wingpanel/wingpanel.spec" "$top/SPECS/"
 spec=$top/SPECS/wingpanel.spec
 
-# add our patches after his and make the release win over the copr build
-sed -i '/^Patch0:/a Patch1:         0001-move-the-clock-to-the-left.patch\nPatch2:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch3:         0003-hide-the-panel-app-launcher.patch\nPatch4:         0004-add-spacing-before-battery-percentage.patch' "$spec"
+# add our patches and make the release win over the copr build
+sed -i '/^%description/i Patch0:         0001-move-the-clock-to-the-left.patch\nPatch1:         0002-keep-the-panel-as-tall-as-the-notch.patch\nPatch2:         0003-hide-the-panel-app-launcher.patch\nPatch3:         0004-add-spacing-before-battery-percentage.patch' "$spec"
 sed -i 's/^Release:.*/Release:        99.usagi%{?dist}/' "$spec"
-grep -q '^Patch4:' "$spec"
+grep -q '^Patch3:' "$spec"
 
 dnf -y builddep "$spec"
 spectool -g -C "$top/SOURCES" "$spec"

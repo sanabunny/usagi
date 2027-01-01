@@ -32,3 +32,6 @@ panel-main-menu-action='io.elementary.dock --toggle-applications'
 move-maximized-workspace=true
 overlay-action='io.elementary.dock --toggle-applications'
 panel-main-menu-action='io.elementary.dock --toggle-applications'
+
+[org.gnome.desktop.input-sources]
+show-all-sources=true
